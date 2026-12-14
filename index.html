@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ドッキングコントローラー Ver2.2</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-active: #2563eb;
+      --danger: #ef4444;
+      --danger-active: #dc2626;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    body {
+      margin: 0;
+      padding: 12px;
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+    .app {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .header {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .subtitle {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .dot.connected { background: var(--ok); }
+    .dot.estop { background: var(--danger); }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.06s, background 0.12s, opacity 0.12s;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-connect {
+      background: var(--accent);
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+    .btn-connect.connected { background: #475569; }
+
+    .scan-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      padding: 0 4px;
+    }
+    .scan-opt input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .banner {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      background: #334155;
+      color: var(--muted);
+    }
+    .banner.ready { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .banner.auto  { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid var(--accent); }
+    .banner.estop { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid var(--danger); }
+
+    .main-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .left-pane, .right-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-mode {
+      background: #334155;
+      padding: 10px;
+      font-size: 0.86rem;
+    }
+    .btn-mode.active {
+      background: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+
+    /* 中央停止ボタンなしのコンパクト2段T字パッド (▲ / ◀ ▼ ▶) */
+    .dpad-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 74px);
+      gap: 10px;
+    }
+    .dir-btn {
+      background: #334155;
+      font-size: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .dir-btn.active {
+      background: var(--accent-active);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+    }
+    .dir-btn span.arrow { font-size: 1.45rem; line-height: 1; }
+    .dir-btn span.label { font-size: 0.72rem; color: #cbd5e1; }
+
+    .btn-up    { grid-column: 2; grid-row: 1; }
+    .btn-left  { grid-column: 1; grid-row: 2; }
+    .btn-down  { grid-column: 2; grid-row: 2; }
+    .btn-right { grid-column: 3; grid-row: 2; }
+
+    .safety-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+    .btn-estop {
+      background: var(--danger);
+      padding: 14px 12px;
+      font-size: 1rem;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+    }
+    .btn-estop:active { background: var(--danger-active); }
+    .btn-unlock {
+      background: var(--warn);
+      color: #111827;
+      padding: 14px 10px;
+      font-size: 0.88rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .speed-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 24px;
+    }
+
+    /* スマホ横画面 (Landscape) 専用レイアウト: 1画面に収めて上下はみ出しゼロ */
+    @media (orientation: landscape) and (max-height: 560px) {
+      body {
+        padding: 8px;
+        padding-left: max(10px, env(safe-area-inset-left));
+        padding-right: max(10px, env(safe-area-inset-right));
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .app {
+        max-width: 100%;
+        height: 100%;
+        gap: 6px;
+        padding-bottom: 0;
+      }
+      .top-bar {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .header {
+        padding: 6px 10px;
+        border-radius: 10px;
+        flex: 0 0 auto;
+        gap: 10px;
+      }
+      .status-wrap {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      .title { font-size: 0.84rem; }
+      .subtitle { display: none; }
+      .btn-connect { padding: 6px 10px; font-size: 0.78rem; }
+      .scan-opt {
+        font-size: 0.7rem;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+      .banner {
+        flex: 1;
+        padding: 6px 8px;
+        font-size: 0.74rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .main-grid {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1.08fr;
+        gap: 8px;
+      }
+      .left-pane, .right-pane {
+        min-height: 0;
+        gap: 6px;
+      }
+      .dpad-card {
+        flex: 1;
+        min-height: 0;
+        padding: 10px;
+        gap: 8px;
+        grid-template-rows: repeat(2, minmax(46px, 1fr));
+      }
+      .dir-btn span.arrow { font-size: 1.3rem; }
+      .dir-btn span.label { font-size: 0.68rem; }
+      .speed-card {
+        padding: 7px 10px;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+      .speed-header { font-size: 0.78rem; }
+      input[type="range"] { height: 20px; margin: 0; }
+      .mode-group { gap: 6px; flex-shrink: 0; }
+      .btn-mode { padding: 7px 8px; font-size: 0.78rem; }
+      .safety-row { gap: 6px; flex-shrink: 0; }
+      .btn-estop { padding: 10px 8px; font-size: 0.88rem; }
+      .btn-unlock { padding: 10px 6px; font-size: 0.78rem; }
+      .sensor-card {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .sensor-row { padding: 5px 8px; font-size: 0.76rem; }
+      .th-input { padding: 4px; font-size: 0.8rem; }
+      .hint { display: none; }
+    }
+
+    /* Ver2.0 センサー調整テーブル */
+    .sensor-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sensor-row {
+      background: var(--card2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: auto 1.1fr 0.75fr 0.65fr 0.9fr;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+    .sensor-row.off { opacity: 0.52; }
+    .sensor-chk {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+    .sensor-name {
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .sensor-name small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .sensor-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      text-align: right;
+      color: #93c5fd;
+    }
+    .pill {
+      text-align: center;
+      padding: 3px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .pill.white { background: #f8fafc; color: #0f172a; }
+    .pill.black { background: #111827; color: #94a3b8; border: 1px solid #475569; }
+    .pill.hit   { background: #ef4444; color: #ffffff; }
+    .pill.clear { background: #1e293b; color: #94a3b8; }
+    .pill.off   { background: #1e293b; color: #64748b; border: 1px dashed #475569; }
+
+    .th-input {
+      width: 100%;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 6px;
+      font-size: 0.86rem;
+      text-align: right;
+      font-weight: 700;
+    }
+    .th-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .opt-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .opt-select {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 0.78rem;
+    }
+
+    .cfg-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+    }
+    .btn-apply {
+      background: #475569;
+      padding: 11px 10px;
+      font-size: 0.85rem;
+    }
+    .btn-save {
+      background: #16a34a;
+      padding: 11px 10px;
+      font-size: 0.85rem;
+    }
+    .save-msg {
+      font-size: 0.76rem;
+      color: #86efac;
+      text-align: center;
+      min-height: 1.1em;
+    }
+    .hint {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="header">
+        <div class="status-wrap">
+          <div class="title">ドッキングコントローラー <span class="subtitle">Ver2.2</span></div>
+          <div class="status-badge">
+            <span id="statusDot" class="dot"></span>
+            <span id="statusText">未接続</span>
+          </div>
+        </div>
+        <button id="connectBtn" class="btn-connect">Bluetooth接続</button>
+      </div>
+
+      <label class="scan-opt">
+        <input id="showAllBle" type="checkbox" />
+        <span>全BLE表示(iPhone用)</span>
+      </label>
+
+      <div id="stateBanner" class="banner">Bluetooth接続してください</div>
+    </div>
+
+    <div class="main-grid">
+      <div class="left-pane">
+        <div class="dpad-card">
+          <button class="dir-btn btn-up" data-cmd="F">
+            <span class="arrow">▲</span><span class="label">前進 (W/↑)</span>
+          </button>
+          <button class="dir-btn btn-left" data-cmd="L">
+            <span class="arrow">◀</span><span class="label">左折 (A/←)</span>
+          </button>
+          <button class="dir-btn btn-down" data-cmd="B">
+            <span class="arrow">▼</span><span class="label">後退 (S/↓)</span>
+          </button>
+          <button class="dir-btn btn-right" data-cmd="R">
+            <span class="arrow">▶</span><span class="label">右折 (D/→)</span>
+          </button>
+        </div>
+
+        <div class="card speed-card">
+          <div class="speed-header">
+            <span>手動モーター出力</span>
+            <strong id="speedValue">85%</strong>
+          </div>
+          <input id="speedSlider" type="range" min="25" max="100" step="5" value="85" />
+          <div class="speed-header">
+            <span>自律モーター出力</span>
+            <strong id="autoSpeedValue">85%</strong>
+          </div>
+          <input id="autoSpeedSlider" type="range" min="25" max="100" step="5" value="85" />
+        </div>
+      </div>
+
+      <div class="right-pane">
+        <div class="mode-group">
+          <button id="modeManualBtn" class="btn-mode active">手動モード</button>
+          <button id="modeAutoBtn" class="btn-mode">自律モード</button>
+        </div>
+
+        <div class="safety-row">
+          <button id="estopBtn" class="btn-estop">緊急停止 (Space)</button>
+          <button id="unlockBtn" class="btn-unlock">停止解除 (U)</button>
+        </div>
+
+        <!-- Ver2.2: センサーモニター & しきい値・ON/OFF設定パネル -->
+        <div class="card sensor-card">
+      <div class="card-title">
+        <span>センサー値 &amp; しきい値 (0〜4095)</span>
+        <span style="font-size:0.72rem;color:var(--muted);">左チェックでON/OFF</span>
+      </div>
+
+      <div class="sensor-grid">
+        <div class="sensor-row" id="row0">
+          <input class="sensor-chk" id="en0" type="checkbox" checked />
+          <div class="sensor-name">S1 (前左)<small>GPIO 34</small></div>
+          <div class="sensor-val" id="valP1">----</div>
+          <div class="pill" id="badgeP1">--</div>
+          <input class="th-input" id="thP1" type="number" min="0" max="4095" step="50" value="2000" />
+        </div>
+        <div class="sensor-row" id="row1">
+          <input class="sensor-chk" id="en1" type="checkbox" checked />
+          <div class="sensor-name">S2 (前右)<small>GPIO 35</small></div>
+          <div class="sensor-val" id="valP2">----</div>
+          <div class="pill" id="badgeP2">--</div>
+          <input class="th-input" id="thP2" type="number" min="0" max="4095" step="50" value="2000" />
+        </div>
+        <div class="sensor-row" id="row2">
+          <input class="sensor-chk" id="en2" type="checkbox" checked />
+          <div class="sensor-name">S3 (後左)<small>A0 / 36</small></div>
+          <div class="sensor-val" id="valP3">----</div>
+          <div class="pill" id="badgeP3">--</div>
+          <input class="th-input" id="thP3" type="number" min="0" max="4095" step="50" value="2000" />
+        </div>
+        <div class="sensor-row" id="row3">
+          <input class="sensor-chk" id="en3" type="checkbox" checked />
+          <div class="sensor-name">S4 (後右)<small>A3 / 39</small></div>
+          <div class="sensor-val" id="valP4">----</div>
+          <div class="pill" id="badgeP4">--</div>
+          <input class="th-input" id="thP4" type="number" min="0" max="4095" step="50" value="2000" />
+        </div>
+        <div class="sensor-row" id="row4">
+          <input class="sensor-chk" id="en4" type="checkbox" />
+          <div class="sensor-name">測距1 (D1)<small>無効中</small></div>
+          <div class="sensor-val" id="valD1">----</div>
+          <div class="pill" id="badgeD1">--</div>
+          <input class="th-input" id="thD1" type="number" min="0" max="4095" step="50" value="1500" />
+        </div>
+        <div class="sensor-row" id="row5">
+          <input class="sensor-chk" id="en5" type="checkbox" />
+          <div class="sensor-name">測距2 (D2)<small>無効中</small></div>
+          <div class="sensor-val" id="valD2">----</div>
+          <div class="pill" id="badgeD2">--</div>
+          <input class="th-input" id="thD2" type="number" min="0" max="4095" step="50" value="1500" />
+        </div>
+      </div>
+
+      <div class="opt-grid">
+        <div class="opt-item">
+          <span>白黒の判定向き</span>
+          <select id="optWhiteLt" class="opt-select">
+            <option value="0" selected>しきい値 以上 が白</option>
+            <option value="1">しきい値 未満 が白</option>
+          </select>
+        </div>
+        <div class="opt-item">
+          <span>測距の反応向き</span>
+          <select id="optDistGt" class="opt-select">
+            <option value="1">しきい値 以上 で反応</option>
+            <option value="0">しきい値 未満 で反応</option>
+          </select>
+        </div>
+        <div class="opt-item">
+          <span>自律時・測距の動き</span>
+          <select id="optDistAct" class="opt-select">
+            <option value="0" selected>白線回避のみ (無効)</option>
+            <option value="1">追従 (反応側へ前進)</option>
+            <option value="2">回避 (障害物を避ける)</option>
+          </select>
+        </div>
+        <div class="opt-item">
+          <span>白線検出条件</span>
+          <select id="optFrontAnd" class="opt-select">
+            <option value="0">片方でも白なら反応</option>
+            <option value="1">2つとも白で反応</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cfg-actions">
+        <button id="applyCfgBtn" class="btn-apply">設定を送信</button>
+        <button id="saveCfgBtn" class="btn-save">ESP32に保存 (記憶)</button>
+      </div>
+      <div id="saveMsg" class="save-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint">
+      iPhone: <b>Bluefy</b> / Android: <b>Chrome</b> (https://で開く) / Windows: Chrome・Edge<br />
+      数字を変えると即座に反映され、「ESP32に保存」で電源OFF後も記憶します
+    </div>
+  </div>
+
+  <script>
+    const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+    let bleDevice = null;
+    let rxChar = null;
+    let txChar = null;
+    let isConnected = false;
+    let isEstop = false;
+    let isAutoMode = false;
+    let legacyProtocol = false;
+
+    let activeCmd = null;
+    let keepaliveTimer = null;
+    let writeQueue = Promise.resolve();
+
+    const photoRaw = [0, 0, 0, 0];
+    const distRaw  = [0, 0];
+
+    const connectBtn    = document.getElementById("connectBtn");
+    const showAllBle    = document.getElementById("showAllBle");
+    const statusDot     = document.getElementById("statusDot");
+    const statusText    = document.getElementById("statusText");
+    const stateBanner   = document.getElementById("stateBanner");
+    const modeManualBtn   = document.getElementById("modeManualBtn");
+    const modeAutoBtn     = document.getElementById("modeAutoBtn");
+    const speedSlider     = document.getElementById("speedSlider");
+    const speedValue      = document.getElementById("speedValue");
+    const autoSpeedSlider = document.getElementById("autoSpeedSlider");
+    const autoSpeedValue  = document.getElementById("autoSpeedValue");
+    const dirButtons      = document.querySelectorAll(".dir-btn");
+    const estopBtn        = document.getElementById("estopBtn");
+    const unlockBtn       = document.getElementById("unlockBtn");
+
+    const enChecks = [0, 1, 2, 3, 4, 5].map(i => document.getElementById(`en${i}`));
+    const rowEls   = [0, 1, 2, 3, 4, 5].map(i => document.getElementById(`row${i}`));
+
+    const thInputs = [
+      document.getElementById("thP1"),
+      document.getElementById("thP2"),
+      document.getElementById("thP3"),
+      document.getElementById("thP4"),
+    ];
+    const dtInputs = [
+      document.getElementById("thD1"),
+      document.getElementById("thD2"),
+    ];
+    const valPEls   = [1, 2, 3, 4].map(i => document.getElementById(`valP${i}`));
+    const badgePEls = [1, 2, 3, 4].map(i => document.getElementById(`badgeP${i}`));
+    const valDEls   = [1, 2].map(i => document.getElementById(`valD${i}`));
+    const badgeDEls = [1, 2].map(i => document.getElementById(`badgeD${i}`));
+
+    const optWhiteLt  = document.getElementById("optWhiteLt");
+    const optDistGt   = document.getElementById("optDistGt");
+    const optDistAct  = document.getElementById("optDistAct");
+    const optFrontAnd = document.getElementById("optFrontAnd");
+    const applyCfgBtn = document.getElementById("applyCfgBtn");
+    const saveCfgBtn  = document.getElementById("saveCfgBtn");
+    const saveMsg     = document.getElementById("saveMsg");
+
+    function updateUI() {
+      modeManualBtn.classList.toggle("active", !isAutoMode);
+      modeAutoBtn.classList.toggle("active", isAutoMode);
+
+      if (!navigator.bluetooth) {
+        statusDot.className = "dot estop";
+        statusText.textContent = "ブラウザ非対応";
+        stateBanner.className = "banner estop";
+        stateBanner.textContent = !window.isSecureContext
+          ? "HTTPSのURLで開いてください（file://やhttp://ではBluetooth不可）"
+          : "iPhoneは「Bluefy」アプリ、Androidは「Chrome」で開いてください";
+        return;
+      }
+      if (!isConnected) {
+        statusDot.className = "dot";
+        statusText.textContent = "未接続";
+        connectBtn.textContent = "Bluetooth接続";
+        connectBtn.classList.remove("connected");
+        stateBanner.className = "banner";
+        stateBanner.textContent = "Bluetooth接続してください";
+      } else if (isEstop) {
+        statusDot.className = "dot estop";
+        statusText.textContent = "接続中 (緊急停止)";
+        connectBtn.textContent = "切断";
+        connectBtn.classList.add("connected");
+        stateBanner.className = "banner estop";
+        stateBanner.textContent = "緊急停止中 - 「停止解除」を押すまで動きません";
+      } else if (isAutoMode) {
+        statusDot.className = "dot connected";
+        statusText.textContent = "接続中 (自律走行)";
+        connectBtn.textContent = "切断";
+        connectBtn.classList.add("connected");
+        stateBanner.className = "banner auto";
+        stateBanner.textContent = "自律モード稼働中（白線・測距センサー動作中）";
+      } else {
+        statusDot.className = "dot connected";
+        statusText.textContent = "接続中";
+        connectBtn.textContent = "切断";
+        connectBtn.classList.add("connected");
+        stateBanner.className = "banner ready";
+        stateBanner.textContent = "手動操作可能 (READY)";
+      }
+    }
+
+    function getEnabledMask() {
+      let mask = 0;
+      enChecks.forEach((chk, i) => {
+        if (chk.checked) mask |= (1 << i);
+      });
+      return mask;
+    }
+
+    function applyEnabledMask(mask) {
+      enChecks.forEach((chk, i) => {
+        const on = (mask & (1 << i)) !== 0;
+        chk.checked = on;
+        rowEls[i].classList.toggle("off", !on);
+        const inp = i < 4 ? thInputs[i] : dtInputs[i - 4];
+        inp.disabled = !on;
+      });
+    }
+
+    function refreshSensorBadges() {
+      const wLt = optWhiteLt.value === "1";
+      const dGt = optDistGt.value === "1";
+
+      for (let i = 0; i < 4; i++) {
+        const on = enChecks[i].checked;
+        rowEls[i].classList.toggle("off", !on);
+        thInputs[i].disabled = !on;
+        if (!isConnected) continue;
+        const val = photoRaw[i];
+        valPEls[i].textContent = val;
+        if (!on) {
+          badgePEls[i].textContent = "無効";
+          badgePEls[i].className = "pill off";
+          continue;
+        }
+        const th = parseInt(thInputs[i].value, 10) || 0;
+        const white = wLt ? (val < th) : (val >= th);
+        badgePEls[i].textContent = white ? "白" : "黒";
+        badgePEls[i].className = "pill " + (white ? "white" : "black");
+      }
+
+      for (let i = 0; i < 2; i++) {
+        const on = enChecks[4 + i].checked;
+        rowEls[4 + i].classList.toggle("off", !on);
+        dtInputs[i].disabled = !on;
+        if (!isConnected) continue;
+        const val = distRaw[i];
+        valDEls[i].textContent = val;
+        if (!on) {
+          badgeDEls[i].textContent = "無効";
+          badgeDEls[i].className = "pill off";
+          continue;
+        }
+        const th = parseInt(dtInputs[i].value, 10) || 0;
+        const hit = dGt ? (val > th) : (val < th);
+        badgeDEls[i].textContent = hit ? "反応" : "なし";
+        badgeDEls[i].className = "pill " + (hit ? "hit" : "clear");
+      }
+    }
+
+    function sendCommand(text) {
+      if (!rxChar || !isConnected) return;
+      const payload = new TextEncoder().encode(text);
+
+      const writeTask = async () => {
+        if (!rxChar || !isConnected) return;
+        try {
+          if (rxChar.properties.writeWithoutResponse && typeof rxChar.writeValueWithoutResponse === "function") {
+            await rxChar.writeValueWithoutResponse(payload);
+          } else {
+            await rxChar.writeValue(payload);
+          }
+        } catch (err) {
+          console.warn("BLE write failed:", err);
+        }
+      };
+
+      writeQueue = writeQueue.then(writeTask, writeTask);
+    }
+
+    function clampVal(el) {
+      let v = parseInt(el.value, 10);
+      if (isNaN(v)) v = 0;
+      v = Math.max(0, Math.min(4095, v));
+      el.value = v;
+      return v;
+    }
+
+    function sendAllConfig(alsoSave = false) {
+      if (!isConnected || legacyProtocol) {
+        if (legacyProtocol) saveMsg.textContent = "※ESP32側をVer2.2スケッチに更新すると設定変更できます";
+        return;
+      }
+      thInputs.forEach((el, idx) => sendCommand(`TH:${idx + 1}:${clampVal(el)}`));
+      dtInputs.forEach((el, idx) => sendCommand(`DT:${idx + 1}:${clampVal(el)}`));
+      sendCommand(`EN:${getEnabledMask()}`);
+      sendCommand(`AS:${autoSpeedSlider.value}`);
+      sendCommand(`OPT:${optWhiteLt.value},${optDistGt.value},${optDistAct.value},${optFrontAnd.value}`);
+      if (alsoSave) {
+        sendCommand("SAVE");
+        saveMsg.textContent = "ESP32へ保存要求を送信しました...";
+      } else {
+        saveMsg.textContent = "設定を反映しました";
+        setTimeout(() => { if (saveMsg.textContent === "設定を反映しました") saveMsg.textContent = ""; }, 2000);
+      }
+      refreshSensorBadges();
+    }
+
+    function handleNotify(msg) {
+      if (msg.startsWith("P1:")) {
+        const [a, b] = msg.slice(3).split(",").map(Number);
+        if (!isNaN(a) && !isNaN(b)) { photoRaw[0] = a; photoRaw[1] = b; refreshSensorBadges(); }
+      } else if (msg.startsWith("P2:")) {
+        const [a, b] = msg.slice(3).split(",").map(Number);
+        if (!isNaN(a) && !isNaN(b)) { photoRaw[2] = a; photoRaw[3] = b; refreshSensorBadges(); }
+      } else if (msg.startsWith("D:")) {
+        const [a, b] = msg.slice(2).split(",").map(Number);
+        if (!isNaN(a) && !isNaN(b)) { distRaw[0] = a; distRaw[1] = b; refreshSensorBadges(); }
+      } else if (msg.startsWith("ST:")) {
+        const [st, md] = msg.slice(3).split(",");
+        isEstop = (st === "E");
+        isAutoMode = (md === "A");
+        if (isEstop || isAutoMode) stopHold(false);
+        updateUI();
+      } else if (msg.startsWith("C1:")) {
+        const [a, b] = msg.slice(3).split(",");
+        if (a !== undefined) thInputs[0].value = a;
+        if (b !== undefined) thInputs[1].value = b;
+        refreshSensorBadges();
+      } else if (msg.startsWith("C2:")) {
+        const [a, b] = msg.slice(3).split(",");
+        if (a !== undefined) thInputs[2].value = a;
+        if (b !== undefined) thInputs[3].value = b;
+        refreshSensorBadges();
+      } else if (msg.startsWith("CD:")) {
+        const [a, b] = msg.slice(3).split(",");
+        if (a !== undefined) dtInputs[0].value = a;
+        if (b !== undefined) dtInputs[1].value = b;
+        refreshSensorBadges();
+      } else if (msg.startsWith("CO:")) {
+        const [wLt, dGt, dAct, fAnd] = msg.slice(3).split(",");
+        if (wLt !== undefined) optWhiteLt.value = wLt;
+        if (dGt !== undefined) optDistGt.value = dGt;
+        if (dAct !== undefined) optDistAct.value = dAct;
+        if (fAnd !== undefined) optFrontAnd.value = fAnd;
+        refreshSensorBadges();
+      } else if (msg.startsWith("CE:")) {
+        const [maskStr, aSpdStr] = msg.slice(3).split(",");
+        const mask = parseInt(maskStr, 10);
+        if (!isNaN(mask)) applyEnabledMask(mask);
+        const aSpd = parseInt(aSpdStr, 10);
+        if (!isNaN(aSpd)) {
+          autoSpeedSlider.value = aSpd;
+          autoSpeedValue.textContent = `${aSpd}%`;
+        }
+        refreshSensorBadges();
+      } else if (msg === "SAVED") {
+        saveMsg.textContent = "ESP32本体に保存しました！（電源OFF後も維持）";
+        setTimeout(() => { saveMsg.textContent = ""; }, 3500);
+      } else if (msg === "STATE:ESTOP") {
+        isEstop = true; stopHold(false); updateUI();
+      } else if (msg === "STATE:READY") {
+        isEstop = false; updateUI();
+      }
+    }
+
+    function startHold(cmd, btnEl = null) {
+      if (!isConnected || isEstop || isAutoMode) return;
+      if (activeCmd === cmd) return;
+
+      stopHold(false);
+      activeCmd = cmd;
+      if (btnEl) btnEl.classList.add("active");
+      navigator.vibrate?.(15);
+
+      const legacyMap = { F: "forward", B: "backward", L: "left", R: "right" };
+      const sendMove = () => {
+        if (!activeCmd || isEstop || isAutoMode) return;
+        const msg = legacyProtocol ? legacyMap[activeCmd] : `${activeCmd}:${speedSlider.value}`;
+        sendCommand(msg);
+      };
+
+      sendMove();
+      keepaliveTimer = setInterval(sendMove, 150);
+    }
+
+    function stopHold(sendStopCmd = true) {
+      if (keepaliveTimer) {
+        clearInterval(keepaliveTimer);
+        keepaliveTimer = null;
+      }
+      activeCmd = null;
+      dirButtons.forEach(b => b.classList.remove("active"));
+      if (sendStopCmd && isConnected && !isAutoMode) {
+        sendCommand(legacyProtocol ? "stop" : "S");
+      }
+    }
+
+    function triggerEstop() {
+      stopHold(false);
+      isEstop = true;
+      isAutoMode = false;
+      updateUI();
+      navigator.vibrate?.([80, 40, 80]);
+      sendCommand(legacyProtocol ? "stop" : "E");
+    }
+
+    function unlockEstop() {
+      isEstop = false;
+      updateUI();
+      if (!legacyProtocol) {
+        sendCommand("U");
+      }
+    }
+
+    async function connectBLE() {
+      if (!navigator.bluetooth) {
+        alert("このブラウザはWeb Bluetoothに対応していません。\niPhoneでは「Bluefy」、Androidでは「Chrome」で https:// のURLを開いてください。");
+        return;
+      }
+      try {
+        const requestOptions = showAllBle.checked
+          ? { acceptAllDevices: true, optionalServices: [SERVICE_UUID] }
+          : { filters: [{ services: [SERVICE_UUID] }], optionalServices: [SERVICE_UUID] };
+        bleDevice = await navigator.bluetooth.requestDevice(requestOptions);
+
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          stopHold(false);
+          isConnected = false;
+          isAutoMode = false;
+          rxChar = null;
+          txChar = null;
+          updateUI();
+        });
+
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        rxChar = await service.getCharacteristic(RX_UUID);
+
+        try {
+          txChar = await service.getCharacteristic(TX_UUID);
+          await txChar.startNotifications();
+          txChar.addEventListener("characteristicvaluechanged", (e) => {
+            const msg = new TextDecoder().decode(e.target.value).trim();
+            handleNotify(msg);
+          });
+          legacyProtocol = false;
+        } catch (e) {
+          txChar = null;
+          legacyProtocol = true;
+        }
+
+        isConnected = true;
+        isEstop = false;
+        isAutoMode = false;
+        updateUI();
+        if (!legacyProtocol) {
+          sendCommand("GETCFG");
+        }
+      } catch (err) {
+        console.error(err);
+        if (err.name !== "NotFoundError") {
+          alert("接続エラー: " + err.message);
+        }
+      }
+    }
+
+    connectBtn.addEventListener("click", () => {
+      if (isConnected && bleDevice?.gatt?.connected) {
+        stopHold(true);
+        bleDevice.gatt.disconnect();
+      } else {
+        connectBLE();
+      }
+    });
+
+    speedSlider.addEventListener("input", () => {
+      speedValue.textContent = `${speedSlider.value}%`;
+    });
+
+    autoSpeedSlider.addEventListener("input", () => {
+      autoSpeedValue.textContent = `${autoSpeedSlider.value}%`;
+    });
+    autoSpeedSlider.addEventListener("change", () => {
+      if (isConnected && !legacyProtocol) {
+        sendCommand(`AS:${autoSpeedSlider.value}`);
+      }
+    });
+
+    enChecks.forEach((chk) => {
+      chk.addEventListener("change", () => {
+        refreshSensorBadges();
+        if (isConnected && !legacyProtocol) {
+          sendCommand(`EN:${getEnabledMask()}`);
+        }
+      });
+    });
+
+    dirButtons.forEach((btn) => {
+      const cmd = btn.dataset.cmd;
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        btn.setPointerCapture?.(e.pointerId);
+        startHold(cmd, btn);
+      });
+      btn.addEventListener("pointerup", () => stopHold(true));
+      btn.addEventListener("pointercancel", () => stopHold(true));
+      btn.addEventListener("contextmenu", (e) => e.preventDefault());
+    });
+
+    estopBtn.addEventListener("click", triggerEstop);
+    unlockBtn.addEventListener("click", unlockEstop);
+
+    modeManualBtn.addEventListener("click", () => {
+      isAutoMode = false;
+      updateUI();
+      sendCommand("mode_manual");
+    });
+
+    modeAutoBtn.addEventListener("click", () => {
+      if (isEstop) return;
+      stopHold(false);
+      isAutoMode = true;
+      updateUI();
+      sendCommand("mode_auto");
+    });
+
+    // 数字変更で即送信
+    thInputs.forEach((el, idx) => {
+      el.addEventListener("change", () => {
+        const v = clampVal(el);
+        if (isConnected && !legacyProtocol) sendCommand(`TH:${idx + 1}:${v}`);
+        refreshSensorBadges();
+      });
+    });
+    dtInputs.forEach((el, idx) => {
+      el.addEventListener("change", () => {
+        const v = clampVal(el);
+        if (isConnected && !legacyProtocol) sendCommand(`DT:${idx + 1}:${v}`);
+        refreshSensorBadges();
+      });
+    });
+    [optWhiteLt, optDistGt, optDistAct, optFrontAnd].forEach((el) => {
+      el.addEventListener("change", () => sendAllConfig(false));
+    });
+    applyCfgBtn.addEventListener("click", () => sendAllConfig(false));
+    saveCfgBtn.addEventListener("click", () => sendAllConfig(true));
+
+    // Windows / PC用キーボード操作 (入力欄にフォーカス中は無効化して数値入力を邪魔しない)
+    const keyMap = {
+      ArrowUp: "F", KeyW: "F",
+      ArrowDown: "B", KeyS: "B",
+      ArrowLeft: "L", KeyA: "L",
+      ArrowRight: "R", KeyD: "R"
+    };
+    const heldKeys = [];
+
+    function syncKeyboardDrive() {
+      if (heldKeys.length === 0) {
+        stopHold(true);
+        return;
+      }
+      const cmd = keyMap[heldKeys[heldKeys.length - 1]];
+      const btn = document.querySelector(`.dir-btn[data-cmd="${cmd}"]`);
+      startHold(cmd, btn);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        document.activeElement?.blur?.();
+        heldKeys.length = 0;
+        triggerEstop();
+        return;
+      }
+      if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        return;
+      }
+      if (e.code === "KeyU") {
+        e.preventDefault();
+        unlockEstop();
+        return;
+      }
+      if (e.repeat) return;
+      const cmd = keyMap[e.code];
+      if (cmd) {
+        e.preventDefault();
+        if (!heldKeys.includes(e.code)) heldKeys.push(e.code);
+        syncKeyboardDrive();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const idx = heldKeys.indexOf(e.code);
+      if (idx !== -1) {
+        heldKeys.splice(idx, 1);
+        syncKeyboardDrive();
+      }
+    });
+
+    function clearAllControls() {
+      heldKeys.length = 0;
+      stopHold(true);
+    }
+    window.addEventListener("blur", clearAllControls);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearAllControls();
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
