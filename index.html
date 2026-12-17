@@ -147,6 +147,132 @@
       flex-direction: column;
       gap: 12px;
     }
+    .right-stick-pane {
+      display: none;
+      flex-direction: column;
+    }
+    .stick-card {
+      display: none;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 12px;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      height: 230px;
+    }
+    body.tank-mode #dpadCard {
+      display: none;
+    }
+    body.tank-mode .stick-card {
+      display: flex;
+    }
+    body.tank-mode .right-stick-pane {
+      display: flex;
+    }
+    body.tank-mode .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-content: start;
+    }
+    body.tank-mode .left-pane {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    body.tank-mode .right-stick-pane {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    body.tank-mode .right-pane {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .stick-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .stick-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #93c5fd;
+      font-size: 0.84rem;
+    }
+    .stick-track {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 120px;
+      background: var(--card2);
+      border: 2px solid #334155;
+      border-radius: 16px;
+      touch-action: none;
+      overflow: hidden;
+    }
+    .stick-track.active {
+      border-color: var(--accent);
+    }
+    .stick-center-line {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 50%;
+      height: 2px;
+      background: #334155;
+      pointer-events: none;
+    }
+    .stick-dir-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #64748b;
+      pointer-events: none;
+    }
+    .stick-dir-hint.top { top: 6px; }
+    .stick-dir-hint.bot { bottom: 6px; }
+    .stick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #60a5fa, #2563eb);
+      border: 2px solid #93c5fd;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: transform 0.08s ease-out;
+    }
+    .stick-track.active .stick-knob {
+      transition: none;
+      background: radial-gradient(circle at 35% 35%, #93c5fd, #3b82f6);
+    }
+
+    .ctrl-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-ctrl {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 9px 8px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    .btn-ctrl.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
 
     /* 縦画面でも押しやすい大きめ2段T字パッド (▲ / ◀ ▼ ▶) */
     .dpad-card {
@@ -283,6 +409,36 @@
         display: grid;
         grid-template-columns: 1.42fr 1fr;
         gap: 10px;
+      }
+      body.tank-mode .main-grid {
+        grid-template-columns: 1fr 0.96fr 1fr;
+        align-content: stretch;
+      }
+      body.tank-mode .left-pane {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      body.tank-mode .right-pane {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      body.tank-mode .right-stick-pane {
+        grid-column: 3;
+        grid-row: 1;
+        min-height: 0;
+      }
+      body.tank-mode .stick-card {
+        height: 100%;
+        flex: 1;
+        min-height: 0;
+        padding: 10px;
+      }
+      body.tank-mode .stick-track {
+        min-height: 0;
+      }
+      body.tank-mode .btn-ctrl {
+        padding: 7px 6px;
+        font-size: 0.76rem;
       }
       .left-pane {
         min-height: 0;
@@ -533,7 +689,7 @@
 
     <div class="main-grid">
       <div class="left-pane">
-        <div class="dpad-card">
+        <div id="dpadCard" class="dpad-card">
           <button class="dir-btn btn-up" data-cmd="F">
             <span class="arrow">▲</span><span class="label">前進 (W/↑)</span>
           </button>
@@ -547,10 +703,28 @@
             <span class="arrow">▶</span><span class="label">右折 (D/→)</span>
           </button>
         </div>
+
+        <div id="leftStickCard" class="stick-card">
+          <div class="stick-header">
+            <span>左タイヤ (前後)</span>
+            <span id="leftStickVal" class="stick-val">0%</span>
+          </div>
+          <div id="leftStickTrack" class="stick-track">
+            <div class="stick-dir-hint top">▲ 前進</div>
+            <div class="stick-center-line"></div>
+            <div class="stick-dir-hint bot">▼ 後退</div>
+            <div id="leftStickKnob" class="stick-knob"></div>
+          </div>
+        </div>
       </div>
 
       <div class="right-pane">
         <div id="stateBanner" class="banner">Bluetooth接続してください</div>
+
+        <div class="ctrl-switch">
+          <button id="ctrlDpadBtn" class="btn-ctrl active">十字パッド</button>
+          <button id="ctrlTankBtn" class="btn-ctrl">2スティック</button>
+        </div>
 
         <div class="mode-group">
           <button id="modeManualBtn" class="btn-mode active">手動モード</button>
@@ -568,6 +742,21 @@
             <strong id="speedValue">85%</strong>
           </div>
           <input id="speedSlider" type="range" min="25" max="100" step="5" value="85" />
+        </div>
+      </div>
+
+      <div class="right-stick-pane">
+        <div id="rightStickCard" class="stick-card">
+          <div class="stick-header">
+            <span>右タイヤ (前後)</span>
+            <span id="rightStickVal" class="stick-val">0%</span>
+          </div>
+          <div id="rightStickTrack" class="stick-track">
+            <div class="stick-dir-hint top">▲ 前進</div>
+            <div class="stick-center-line"></div>
+            <div class="stick-dir-hint bot">▼ 後退</div>
+            <div id="rightStickKnob" class="stick-knob"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -708,6 +897,12 @@
     let keepaliveTimer = null;
     let writeQueue = Promise.resolve();
 
+    let isTankMode = false;
+    let stickLeftPct = 0;
+    let stickRightPct = 0;
+    let tankKeepaliveTimer = null;
+    let lastTankSendMs = 0;
+
     const photoRaw = [0, 0, 0, 0];
     const distRaw  = [0, 0];
 
@@ -721,6 +916,14 @@
     const stateBanner     = document.getElementById("stateBanner");
     const modeManualBtn   = document.getElementById("modeManualBtn");
     const modeAutoBtn     = document.getElementById("modeAutoBtn");
+    const ctrlDpadBtn     = document.getElementById("ctrlDpadBtn");
+    const ctrlTankBtn     = document.getElementById("ctrlTankBtn");
+    const leftStickTrack  = document.getElementById("leftStickTrack");
+    const leftStickKnob   = document.getElementById("leftStickKnob");
+    const leftStickVal    = document.getElementById("leftStickVal");
+    const rightStickTrack = document.getElementById("rightStickTrack");
+    const rightStickKnob  = document.getElementById("rightStickKnob");
+    const rightStickVal   = document.getElementById("rightStickVal");
     const speedSlider     = document.getElementById("speedSlider");
     const speedValue      = document.getElementById("speedValue");
     const autoSpeedSlider = document.getElementById("autoSpeedSlider");
@@ -757,6 +960,7 @@
 
     function openSettings() {
       stopHold(true);
+      resetSticks(true);
       settingsModal.classList.add("open");
     }
 
@@ -935,7 +1139,7 @@
         const [st, md] = msg.slice(3).split(",");
         isEstop = (st === "E");
         isAutoMode = (md === "A");
-        if (isEstop || isAutoMode) stopHold(false);
+        if (isEstop || isAutoMode) { stopHold(false); resetSticks(false); }
         updateUI();
       } else if (msg.startsWith("C1:")) {
         const [a, b] = msg.slice(3).split(",");
@@ -973,7 +1177,7 @@
         saveMsg.textContent = "ESP32本体に保存しました！（電源OFF後も維持）";
         setTimeout(() => { saveMsg.textContent = ""; }, 3500);
       } else if (msg === "STATE:ESTOP") {
-        isEstop = true; stopHold(false); updateUI();
+        isEstop = true; stopHold(false); resetSticks(false); updateUI();
       } else if (msg === "STATE:READY") {
         isEstop = false; updateUI();
       }
@@ -999,6 +1203,138 @@
       keepaliveTimer = setInterval(sendMove, 150);
     }
 
+    function sendTankNow(force = false) {
+      if (!isConnected || isEstop || isAutoMode) return;
+      const now = Date.now();
+      if (!force && now - lastTankSendMs < 45) return;
+      lastTankSendMs = now;
+
+      if (legacyProtocol) {
+        if (stickLeftPct === 0 && stickRightPct === 0) sendCommand("stop");
+        else if (stickLeftPct > 0 && stickRightPct > 0) sendCommand("forward");
+        else if (stickLeftPct < 0 && stickRightPct < 0) sendCommand("backward");
+        else if (stickLeftPct > stickRightPct) sendCommand("right");
+        else sendCommand("left");
+        return;
+      }
+      sendCommand(`T:${stickLeftPct},${stickRightPct}`);
+    }
+
+    function syncTankKeepalive() {
+      const moving = (stickLeftPct !== 0 || stickRightPct !== 0);
+      if (moving && !tankKeepaliveTimer) {
+        tankKeepaliveTimer = setInterval(() => {
+          if (isConnected && !isEstop && !isAutoMode && isTankMode) {
+            sendTankNow(true);
+          }
+        }, 150);
+      } else if (!moving && tankKeepaliveTimer) {
+        clearInterval(tankKeepaliveTimer);
+        tankKeepaliveTimer = null;
+      }
+    }
+
+    function resetSticks(sendStopCmd = true) {
+      if (tankKeepaliveTimer) {
+        clearInterval(tankKeepaliveTimer);
+        tankKeepaliveTimer = null;
+      }
+      stickLeftPct = 0;
+      stickRightPct = 0;
+      leftStickTrack.classList.remove("active");
+      rightStickTrack.classList.remove("active");
+      leftStickKnob.style.transform = "translate(-50%, -50%)";
+      rightStickKnob.style.transform = "translate(-50%, -50%)";
+      leftStickVal.textContent = "0%";
+      rightStickVal.textContent = "0%";
+      if (sendStopCmd && isConnected && !isAutoMode) {
+        sendCommand(legacyProtocol ? "stop" : "T:0,0");
+      }
+    }
+
+    function bindStick(trackEl, knobEl, valEl, side) {
+      let activePointerId = null;
+
+      function applyFromY(clientY) {
+        const rect = trackEl.getBoundingClientRect();
+        const knobH = knobEl.offsetHeight || 58;
+        const maxTravel = Math.max(10, (rect.height - knobH) / 2);
+        const centerY = rect.top + rect.height / 2;
+        let norm = (centerY - clientY) / maxTravel;
+        norm = Math.max(-1, Math.min(1, norm));
+
+        let pct = 0;
+        const deadzone = 0.14;
+        if (Math.abs(norm) >= deadzone) {
+          const scaled = Math.sign(norm) * ((Math.abs(norm) - deadzone) / (1 - deadzone));
+          pct = Math.round(scaled * Number(speedSlider.value));
+        }
+
+        const offsetY = -norm * maxTravel;
+        knobEl.style.transform = `translate(-50%, calc(-50% + ${offsetY}px))`;
+        valEl.textContent = pct > 0 ? `+${pct}%` : `${pct}%`;
+
+        const prev = (side === "L") ? stickLeftPct : stickRightPct;
+        if (side === "L") stickLeftPct = pct;
+        else stickRightPct = pct;
+
+        if (pct !== prev) {
+          sendTankNow(pct === 0 || prev === 0);
+        }
+        syncTankKeepalive();
+      }
+
+      function release(e) {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        activePointerId = null;
+        trackEl.classList.remove("active");
+        knobEl.style.transform = "translate(-50%, -50%)";
+        valEl.textContent = "0%";
+        if (side === "L") stickLeftPct = 0;
+        else stickRightPct = 0;
+        sendTankNow(true);
+        syncTankKeepalive();
+      }
+
+      trackEl.addEventListener("pointerdown", (e) => {
+        if (!isConnected || isEstop || isAutoMode || !isTankMode) return;
+        if (activePointerId !== null) return;
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        trackEl.setPointerCapture?.(e.pointerId);
+        trackEl.classList.add("active");
+        navigator.vibrate?.(12);
+        applyFromY(e.clientY);
+      });
+
+      trackEl.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        applyFromY(e.clientY);
+      });
+
+      trackEl.addEventListener("pointerup", release);
+      trackEl.addEventListener("pointercancel", release);
+      trackEl.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+
+    bindStick(leftStickTrack, leftStickKnob, leftStickVal, "L");
+    bindStick(rightStickTrack, rightStickKnob, rightStickVal, "R");
+
+    function setControlLayout(tank) {
+      heldKeys.length = 0;
+      tankKeysDown.clear();
+      stopHold(true);
+      resetSticks(true);
+      isTankMode = tank;
+      document.body.classList.toggle("tank-mode", tank);
+      ctrlDpadBtn.classList.toggle("active", !tank);
+      ctrlTankBtn.classList.toggle("active", tank);
+    }
+
+    ctrlDpadBtn.addEventListener("click", () => setControlLayout(false));
+    ctrlTankBtn.addEventListener("click", () => setControlLayout(true));
+
     function stopHold(sendStopCmd = true) {
       if (keepaliveTimer) {
         clearInterval(keepaliveTimer);
@@ -1013,6 +1349,7 @@
 
     function triggerEstop() {
       stopHold(false);
+      resetSticks(false);
       isEstop = true;
       isAutoMode = false;
       updateUI();
@@ -1041,6 +1378,7 @@
 
         bleDevice.addEventListener("gattserverdisconnected", () => {
           stopHold(false);
+          resetSticks(false);
           isConnected = false;
           isAutoMode = false;
           rxChar = null;
@@ -1135,6 +1473,7 @@
     modeAutoBtn.addEventListener("click", () => {
       if (isEstop) return;
       stopHold(false);
+      resetSticks(false);
       isAutoMode = true;
       updateUI();
       sendCommand("mode_auto");
@@ -1160,7 +1499,7 @@
     applyCfgBtn.addEventListener("click", () => sendAllConfig(false));
     saveCfgBtn.addEventListener("click", () => sendAllConfig(true));
 
-    // Windows / PC用キーボード操作
+    // Windows / PC用キーボード操作 (十字モード: WASD/矢印, 2スティック: W/S=左, ↑/↓またはI/K=右)
     const keyMap = {
       ArrowUp: "F", KeyW: "F",
       ArrowDown: "B", KeyS: "B",
@@ -1168,8 +1507,35 @@
       ArrowRight: "R", KeyD: "R"
     };
     const heldKeys = [];
+    const tankKeysDown = new Set();
 
     function syncKeyboardDrive() {
+      if (isTankMode) {
+        if (!isConnected || isEstop || isAutoMode) return;
+        const spd = Number(speedSlider.value);
+        const lUp = tankKeysDown.has("KeyW");
+        const lDn = tankKeysDown.has("KeyS");
+        const rUp = tankKeysDown.has("ArrowUp") || tankKeysDown.has("KeyI");
+        const rDn = tankKeysDown.has("ArrowDown") || tankKeysDown.has("KeyK");
+
+        const lPct = (lUp && !lDn) ? spd : (lDn && !lUp) ? -spd : 0;
+        const rPct = (rUp && !rDn) ? spd : (rDn && !rUp) ? -spd : 0;
+
+        stickLeftPct = lPct;
+        stickRightPct = rPct;
+        leftStickVal.textContent = lPct > 0 ? `+${lPct}%` : `${lPct}%`;
+        rightStickVal.textContent = rPct > 0 ? `+${rPct}%` : `${rPct}%`;
+
+        const lTravel = Math.max(10, (leftStickTrack.clientHeight - 58) / 2);
+        const rTravel = Math.max(10, (rightStickTrack.clientHeight - 58) / 2);
+        leftStickKnob.style.transform = `translate(-50%, calc(-50% + ${-(lPct / 100) * lTravel}px))`;
+        rightStickKnob.style.transform = `translate(-50%, calc(-50% + ${-(rPct / 100) * rTravel}px))`;
+
+        sendTankNow(true);
+        syncTankKeepalive();
+        return;
+      }
+
       if (heldKeys.length === 0) {
         stopHold(true);
         return;
@@ -1178,6 +1544,8 @@
       const btn = document.querySelector(`.dir-btn[data-cmd="${cmd}"]`);
       startHold(cmd, btn);
     }
+
+    const tankKeySet = new Set(["KeyW", "KeyS", "ArrowUp", "ArrowDown", "KeyI", "KeyK"]);
 
     window.addEventListener("keydown", (e) => {
       if (e.code === "Escape" && settingsModal.classList.contains("open")) {
@@ -1188,6 +1556,7 @@
         e.preventDefault();
         document.activeElement?.blur?.();
         heldKeys.length = 0;
+        tankKeysDown.clear();
         triggerEstop();
         return;
       }
@@ -1201,8 +1570,16 @@
         return;
       }
       if (e.repeat) return;
+
+      if (isTankMode && tankKeySet.has(e.code)) {
+        e.preventDefault();
+        tankKeysDown.add(e.code);
+        syncKeyboardDrive();
+        return;
+      }
+
       const cmd = keyMap[e.code];
-      if (cmd) {
+      if (!isTankMode && cmd) {
         e.preventDefault();
         if (!heldKeys.includes(e.code)) heldKeys.push(e.code);
         syncKeyboardDrive();
@@ -1210,6 +1587,11 @@
     });
 
     window.addEventListener("keyup", (e) => {
+      if (isTankMode && tankKeysDown.has(e.code)) {
+        tankKeysDown.delete(e.code);
+        syncKeyboardDrive();
+        return;
+      }
       const idx = heldKeys.indexOf(e.code);
       if (idx !== -1) {
         heldKeys.splice(idx, 1);
@@ -1219,7 +1601,9 @@
 
     function clearAllControls() {
       heldKeys.length = 0;
+      tankKeysDown.clear();
       stopHold(true);
+      resetSticks(true);
     }
     window.addEventListener("blur", clearAllControls);
     document.addEventListener("visibilitychange", () => {
