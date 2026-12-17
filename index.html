@@ -42,34 +42,32 @@
     }
     .app {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding-bottom: 20px;
-    }
-    .top-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
     .header {
       background: var(--card);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .status-wrap {
       display: flex;
       flex-direction: column;
       gap: 3px;
+      min-width: 0;
     }
     .title {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .subtitle {
       font-size: 0.72rem;
@@ -87,9 +85,17 @@
       height: 10px;
       border-radius: 50%;
       background: #64748b;
+      flex-shrink: 0;
     }
     .dot.connected { background: var(--ok); }
     .dot.estop { background: var(--danger); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
 
     button {
       border: none;
@@ -103,32 +109,24 @@
     button:active { transform: scale(0.96); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    .btn-settings {
+      background: #334155;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
     .btn-connect {
       background: var(--accent);
-      padding: 9px 14px;
+      padding: 10px 13px;
       font-size: 0.86rem;
       white-space: nowrap;
     }
     .btn-connect.connected { background: #475569; }
 
-    .scan-opt {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.76rem;
-      color: #cbd5e1;
-      padding: 0 4px;
-    }
-    .scan-opt input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-    }
-
     .banner {
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       text-align: center;
       background: #334155;
@@ -141,38 +139,24 @@
     .main-grid {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      flex: 1;
     }
     .left-pane, .right-pane {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .mode-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .btn-mode {
-      background: #334155;
-      padding: 10px;
-      font-size: 0.86rem;
-    }
-    .btn-mode.active {
-      background: var(--accent);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
-    }
-
-    /* 中央停止ボタンなしのコンパクト2段T字パッド (▲ / ◀ ▼ ▶) */
+    /* 縦画面でも押しやすい大きめ2段T字パッド (▲ / ◀ ▼ ▶) */
     .dpad-card {
       background: var(--card);
       border-radius: 18px;
       padding: 14px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(2, 74px);
-      gap: 10px;
+      grid-template-rows: repeat(2, 92px);
+      gap: 12px;
     }
     .dir-btn {
       background: #334155;
@@ -181,19 +165,35 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
+      border-radius: 14px;
     }
     .dir-btn.active {
       background: var(--accent-active);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45);
     }
-    .dir-btn span.arrow { font-size: 1.45rem; line-height: 1; }
-    .dir-btn span.label { font-size: 0.72rem; color: #cbd5e1; }
+    .dir-btn span.arrow { font-size: 1.75rem; line-height: 1; }
+    .dir-btn span.label { font-size: 0.78rem; color: #cbd5e1; }
 
     .btn-up    { grid-column: 2; grid-row: 1; }
     .btn-left  { grid-column: 1; grid-row: 2; }
     .btn-down  { grid-column: 2; grid-row: 2; }
     .btn-right { grid-column: 3; grid-row: 2; }
+
+    .mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-mode {
+      background: #334155;
+      padding: 12px 10px;
+      font-size: 0.9rem;
+    }
+    .btn-mode.active {
+      background: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
 
     .safety-row {
       display: grid;
@@ -202,16 +202,16 @@
     }
     .btn-estop {
       background: var(--danger);
-      padding: 14px 12px;
-      font-size: 1rem;
+      padding: 16px 12px;
+      font-size: 1.05rem;
       box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
     }
     .btn-estop:active { background: var(--danger-active); }
     .btn-unlock {
       background: var(--warn);
       color: #111827;
-      padding: 14px 10px;
-      font-size: 0.88rem;
+      padding: 16px 10px;
+      font-size: 0.9rem;
     }
 
     .card {
@@ -223,7 +223,7 @@
       gap: 8px;
     }
     .card-title {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       display: flex;
       justify-content: space-between;
@@ -232,110 +232,175 @@
     .speed-header {
       display: flex;
       justify-content: space-between;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       color: #cbd5e1;
     }
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
-      height: 24px;
+      height: 26px;
+    }
+    .hint {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
     }
 
-    /* スマホ横画面 (Landscape) 専用レイアウト: 1画面に収めて上下はみ出しゼロ */
-    @media (orientation: landscape) and (max-height: 560px) {
+    /* スマホ横画面 (Landscape): 左側を巨大な方向パッド専用、右側を安全・モード・手動出力に */
+    @media (orientation: landscape) and (max-height: 580px) {
       body {
         padding: 8px;
-        padding-left: max(10px, env(safe-area-inset-left));
-        padding-right: max(10px, env(safe-area-inset-right));
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
         height: 100dvh;
         overflow: hidden;
       }
       .app {
         max-width: 100%;
         height: 100%;
-        gap: 6px;
-        padding-bottom: 0;
-      }
-      .top-bar {
-        flex-direction: row;
-        align-items: center;
-        flex-wrap: nowrap;
         gap: 8px;
-        flex-shrink: 0;
       }
       .header {
-        padding: 6px 10px;
-        border-radius: 10px;
-        flex: 0 0 auto;
-        gap: 10px;
+        padding: 6px 12px;
+        border-radius: 12px;
+        flex-shrink: 0;
       }
       .status-wrap {
         flex-direction: row;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
       }
-      .title { font-size: 0.84rem; }
+      .title { font-size: 0.9rem; }
       .subtitle { display: none; }
-      .btn-connect { padding: 6px 10px; font-size: 0.78rem; }
-      .scan-opt {
-        font-size: 0.7rem;
-        white-space: nowrap;
-        flex: 0 0 auto;
-      }
-      .banner {
-        flex: 1;
-        padding: 6px 8px;
-        font-size: 0.74rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .btn-settings, .btn-connect {
+        padding: 7px 12px;
+        font-size: 0.8rem;
       }
       .main-grid {
         flex: 1;
         min-height: 0;
         display: grid;
-        grid-template-columns: 1fr 1.08fr;
-        gap: 8px;
+        grid-template-columns: 1.42fr 1fr;
+        gap: 10px;
       }
-      .left-pane, .right-pane {
+      .left-pane {
         min-height: 0;
-        gap: 6px;
       }
       .dpad-card {
         flex: 1;
         min-height: 0;
-        padding: 10px;
-        gap: 8px;
-        grid-template-rows: repeat(2, minmax(46px, 1fr));
+        height: 100%;
+        padding: 12px;
+        gap: 10px;
+        grid-template-rows: repeat(2, 1fr);
       }
-      .dir-btn span.arrow { font-size: 1.3rem; }
-      .dir-btn span.label { font-size: 0.68rem; }
-      .speed-card {
-        padding: 7px 10px;
-        gap: 2px;
+      .dir-btn {
+        border-radius: 16px;
+      }
+      .dir-btn span.arrow { font-size: 2.15rem; }
+      .dir-btn span.label { font-size: 0.8rem; }
+
+      .right-pane {
+        min-height: 0;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .banner {
+        padding: 7px 8px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         flex-shrink: 0;
       }
-      .speed-header { font-size: 0.78rem; }
-      input[type="range"] { height: 20px; margin: 0; }
-      .mode-group { gap: 6px; flex-shrink: 0; }
-      .btn-mode { padding: 7px 8px; font-size: 0.78rem; }
-      .safety-row { gap: 6px; flex-shrink: 0; }
-      .btn-estop { padding: 10px 8px; font-size: 0.88rem; }
-      .btn-unlock { padding: 10px 6px; font-size: 0.78rem; }
-      .sensor-card {
+      .mode-group { gap: 8px; flex-shrink: 0; }
+      .btn-mode { padding: 10px 8px; font-size: 0.84rem; }
+      .safety-row {
         flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 8px 10px;
-        gap: 6px;
+        min-height: 52px;
+        gap: 8px;
       }
-      .sensor-row { padding: 5px 8px; font-size: 0.76rem; }
-      .th-input { padding: 4px; font-size: 0.8rem; }
+      .btn-estop {
+        padding: 10px 8px;
+        font-size: 1rem;
+      }
+      .btn-unlock {
+        padding: 10px 8px;
+        font-size: 0.86rem;
+      }
+      .speed-card {
+        padding: 8px 12px;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .speed-header { font-size: 0.82rem; }
+      input[type="range"] { height: 22px; margin: 0; }
       .hint { display: none; }
     }
 
-    /* Ver2.0 センサー調整テーブル */
+    /* 設定モーダル (「⚙ 設定」ボタンで開閉) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px;
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      z-index: 100;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: auto 0;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .btn-close {
+      background: #475569;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+    }
+
+    .scan-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: var(--card);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .scan-opt input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
     .sensor-grid {
       display: flex;
       flex-direction: column;
@@ -396,7 +461,7 @@
       color: #f8fafc;
       border: 1px solid #475569;
       border-radius: 8px;
-      padding: 6px 6px;
+      padding: 6px;
       font-size: 0.86rem;
       text-align: right;
       font-weight: 700;
@@ -448,34 +513,22 @@
       text-align: center;
       min-height: 1.1em;
     }
-    .hint {
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="top-bar">
-      <div class="header">
-        <div class="status-wrap">
-          <div class="title">ドッキングコントローラー <span class="subtitle">Ver2.2</span></div>
-          <div class="status-badge">
-            <span id="statusDot" class="dot"></span>
-            <span id="statusText">未接続</span>
-          </div>
+    <div class="header">
+      <div class="status-wrap">
+        <div class="title">ドッキングコントローラー <span class="subtitle">Ver2.2</span></div>
+        <div class="status-badge">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">未接続</span>
         </div>
+      </div>
+      <div class="header-actions">
+        <button id="settingsBtn" class="btn-settings">⚙ 設定</button>
         <button id="connectBtn" class="btn-connect">Bluetooth接続</button>
       </div>
-
-      <label class="scan-opt">
-        <input id="showAllBle" type="checkbox" />
-        <span>全BLE表示(iPhone用)</span>
-      </label>
-
-      <div id="stateBanner" class="banner">Bluetooth接続してください</div>
     </div>
 
     <div class="main-grid">
@@ -494,22 +547,11 @@
             <span class="arrow">▶</span><span class="label">右折 (D/→)</span>
           </button>
         </div>
-
-        <div class="card speed-card">
-          <div class="speed-header">
-            <span>手動モーター出力</span>
-            <strong id="speedValue">85%</strong>
-          </div>
-          <input id="speedSlider" type="range" min="25" max="100" step="5" value="85" />
-          <div class="speed-header">
-            <span>自律モーター出力</span>
-            <strong id="autoSpeedValue">85%</strong>
-          </div>
-          <input id="autoSpeedSlider" type="range" min="25" max="100" step="5" value="85" />
-        </div>
       </div>
 
       <div class="right-pane">
+        <div id="stateBanner" class="banner">Bluetooth接続してください</div>
+
         <div class="mode-group">
           <button id="modeManualBtn" class="btn-mode active">手動モード</button>
           <button id="modeAutoBtn" class="btn-mode">自律モード</button>
@@ -520,102 +562,132 @@
           <button id="unlockBtn" class="btn-unlock">停止解除 (U)</button>
         </div>
 
-        <!-- Ver2.2: センサーモニター & しきい値・ON/OFF設定パネル -->
-        <div class="card sensor-card">
-      <div class="card-title">
-        <span>センサー値 &amp; しきい値 (0〜4095)</span>
-        <span style="font-size:0.72rem;color:var(--muted);">左チェックでON/OFF</span>
-      </div>
-
-      <div class="sensor-grid">
-        <div class="sensor-row" id="row0">
-          <input class="sensor-chk" id="en0" type="checkbox" checked />
-          <div class="sensor-name">S1 (前左)<small>GPIO 34</small></div>
-          <div class="sensor-val" id="valP1">----</div>
-          <div class="pill" id="badgeP1">--</div>
-          <input class="th-input" id="thP1" type="number" min="0" max="4095" step="50" value="2000" />
-        </div>
-        <div class="sensor-row" id="row1">
-          <input class="sensor-chk" id="en1" type="checkbox" checked />
-          <div class="sensor-name">S2 (前右)<small>GPIO 35</small></div>
-          <div class="sensor-val" id="valP2">----</div>
-          <div class="pill" id="badgeP2">--</div>
-          <input class="th-input" id="thP2" type="number" min="0" max="4095" step="50" value="2000" />
-        </div>
-        <div class="sensor-row" id="row2">
-          <input class="sensor-chk" id="en2" type="checkbox" checked />
-          <div class="sensor-name">S3 (後左)<small>A0 / 36</small></div>
-          <div class="sensor-val" id="valP3">----</div>
-          <div class="pill" id="badgeP3">--</div>
-          <input class="th-input" id="thP3" type="number" min="0" max="4095" step="50" value="2000" />
-        </div>
-        <div class="sensor-row" id="row3">
-          <input class="sensor-chk" id="en3" type="checkbox" checked />
-          <div class="sensor-name">S4 (後右)<small>A3 / 39</small></div>
-          <div class="sensor-val" id="valP4">----</div>
-          <div class="pill" id="badgeP4">--</div>
-          <input class="th-input" id="thP4" type="number" min="0" max="4095" step="50" value="2000" />
-        </div>
-        <div class="sensor-row" id="row4">
-          <input class="sensor-chk" id="en4" type="checkbox" />
-          <div class="sensor-name">測距1 (D1)<small>無効中</small></div>
-          <div class="sensor-val" id="valD1">----</div>
-          <div class="pill" id="badgeD1">--</div>
-          <input class="th-input" id="thD1" type="number" min="0" max="4095" step="50" value="1500" />
-        </div>
-        <div class="sensor-row" id="row5">
-          <input class="sensor-chk" id="en5" type="checkbox" />
-          <div class="sensor-name">測距2 (D2)<small>無効中</small></div>
-          <div class="sensor-val" id="valD2">----</div>
-          <div class="pill" id="badgeD2">--</div>
-          <input class="th-input" id="thD2" type="number" min="0" max="4095" step="50" value="1500" />
-        </div>
-      </div>
-
-      <div class="opt-grid">
-        <div class="opt-item">
-          <span>白黒の判定向き</span>
-          <select id="optWhiteLt" class="opt-select">
-            <option value="0" selected>しきい値 以上 が白</option>
-            <option value="1">しきい値 未満 が白</option>
-          </select>
-        </div>
-        <div class="opt-item">
-          <span>測距の反応向き</span>
-          <select id="optDistGt" class="opt-select">
-            <option value="1">しきい値 以上 で反応</option>
-            <option value="0">しきい値 未満 で反応</option>
-          </select>
-        </div>
-        <div class="opt-item">
-          <span>自律時・測距の動き</span>
-          <select id="optDistAct" class="opt-select">
-            <option value="0" selected>白線回避のみ (無効)</option>
-            <option value="1">追従 (反応側へ前進)</option>
-            <option value="2">回避 (障害物を避ける)</option>
-          </select>
-        </div>
-        <div class="opt-item">
-          <span>白線検出条件</span>
-          <select id="optFrontAnd" class="opt-select">
-            <option value="0">片方でも白なら反応</option>
-            <option value="1">2つとも白で反応</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="cfg-actions">
-        <button id="applyCfgBtn" class="btn-apply">設定を送信</button>
-        <button id="saveCfgBtn" class="btn-save">ESP32に保存 (記憶)</button>
-      </div>
-      <div id="saveMsg" class="save-msg"></div>
+        <div class="card speed-card">
+          <div class="speed-header">
+            <span>手動モーター出力</span>
+            <strong id="speedValue">85%</strong>
+          </div>
+          <input id="speedSlider" type="range" min="25" max="100" step="5" value="85" />
         </div>
       </div>
     </div>
 
     <div class="hint">
-      iPhone: <b>Bluefy</b> / Android: <b>Chrome</b> (https://で開く) / Windows: Chrome・Edge<br />
-      数字を変えると即座に反映され、「ESP32に保存」で電源OFF後も記憶します
+      センサー値・しきい値・自律出力は右上の「⚙ 設定」から変更できます<br />
+      iPhone: <b>Bluefy</b> / Android: <b>Chrome</b> (https://) / PC: WASD・Space
+    </div>
+  </div>
+
+  <!-- 設定モーダル（「⚙ 設定」ボタンを押したときだけ表示） -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="設定">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">⚙ センサー・詳細設定</div>
+        <button id="closeSettingsBtn" class="btn-close">✕ 閉じる</button>
+      </div>
+
+      <label class="scan-opt">
+        <input id="showAllBle" type="checkbox" />
+        <span>接続時に全BLE機器を表示（iPhoneで見つからない時にON）</span>
+      </label>
+
+      <div class="card">
+        <div class="speed-header">
+          <span>自律走行モーター出力</span>
+          <strong id="autoSpeedValue">85%</strong>
+        </div>
+        <input id="autoSpeedSlider" type="range" min="25" max="100" step="5" value="85" />
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>センサー値 &amp; しきい値 (0〜4095)</span>
+          <span style="font-size:0.72rem;color:var(--muted);">左チェックでON/OFF</span>
+        </div>
+
+        <div class="sensor-grid">
+          <div class="sensor-row" id="row0">
+            <input class="sensor-chk" id="en0" type="checkbox" checked />
+            <div class="sensor-name">S1 (前左)<small>GPIO 34</small></div>
+            <div class="sensor-val" id="valP1">----</div>
+            <div class="pill" id="badgeP1">--</div>
+            <input class="th-input" id="thP1" type="number" min="0" max="4095" step="50" value="2000" />
+          </div>
+          <div class="sensor-row" id="row1">
+            <input class="sensor-chk" id="en1" type="checkbox" checked />
+            <div class="sensor-name">S2 (前右)<small>GPIO 35</small></div>
+            <div class="sensor-val" id="valP2">----</div>
+            <div class="pill" id="badgeP2">--</div>
+            <input class="th-input" id="thP2" type="number" min="0" max="4095" step="50" value="2000" />
+          </div>
+          <div class="sensor-row" id="row2">
+            <input class="sensor-chk" id="en2" type="checkbox" checked />
+            <div class="sensor-name">S3 (後左)<small>A0 / 36</small></div>
+            <div class="sensor-val" id="valP3">----</div>
+            <div class="pill" id="badgeP3">--</div>
+            <input class="th-input" id="thP3" type="number" min="0" max="4095" step="50" value="2000" />
+          </div>
+          <div class="sensor-row" id="row3">
+            <input class="sensor-chk" id="en3" type="checkbox" checked />
+            <div class="sensor-name">S4 (後右)<small>A3 / 39</small></div>
+            <div class="sensor-val" id="valP4">----</div>
+            <div class="pill" id="badgeP4">--</div>
+            <input class="th-input" id="thP4" type="number" min="0" max="4095" step="50" value="2000" />
+          </div>
+          <div class="sensor-row" id="row4">
+            <input class="sensor-chk" id="en4" type="checkbox" />
+            <div class="sensor-name">測距1 (D1)<small>無効中</small></div>
+            <div class="sensor-val" id="valD1">----</div>
+            <div class="pill" id="badgeD1">--</div>
+            <input class="th-input" id="thD1" type="number" min="0" max="4095" step="50" value="1500" />
+          </div>
+          <div class="sensor-row" id="row5">
+            <input class="sensor-chk" id="en5" type="checkbox" />
+            <div class="sensor-name">測距2 (D2)<small>無効中</small></div>
+            <div class="sensor-val" id="valD2">----</div>
+            <div class="pill" id="badgeD2">--</div>
+            <input class="th-input" id="thD2" type="number" min="0" max="4095" step="50" value="1500" />
+          </div>
+        </div>
+
+        <div class="opt-grid">
+          <div class="opt-item">
+            <span>白黒の判定向き</span>
+            <select id="optWhiteLt" class="opt-select">
+              <option value="0" selected>しきい値 以上 が白</option>
+              <option value="1">しきい値 未満 が白</option>
+            </select>
+          </div>
+          <div class="opt-item">
+            <span>測距の反応向き</span>
+            <select id="optDistGt" class="opt-select">
+              <option value="1">しきい値 以上 で反応</option>
+              <option value="0">しきい値 未満 で反応</option>
+            </select>
+          </div>
+          <div class="opt-item">
+            <span>自律時・測距の動き</span>
+            <select id="optDistAct" class="opt-select">
+              <option value="0" selected>白線回避のみ (無効)</option>
+              <option value="1">追従 (反応側へ前進)</option>
+              <option value="2">回避 (障害物を避ける)</option>
+            </select>
+          </div>
+          <div class="opt-item">
+            <span>白線検出条件</span>
+            <select id="optFrontAnd" class="opt-select">
+              <option value="0">片方でも白なら反応</option>
+              <option value="1">2つとも白で反応</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cfg-actions">
+          <button id="applyCfgBtn" class="btn-apply">設定を送信</button>
+          <button id="saveCfgBtn" class="btn-save">ESP32に保存 (記憶)</button>
+        </div>
+        <div id="saveMsg" class="save-msg"></div>
+      </div>
     </div>
   </div>
 
@@ -639,11 +711,14 @@
     const photoRaw = [0, 0, 0, 0];
     const distRaw  = [0, 0];
 
-    const connectBtn    = document.getElementById("connectBtn");
-    const showAllBle    = document.getElementById("showAllBle");
-    const statusDot     = document.getElementById("statusDot");
-    const statusText    = document.getElementById("statusText");
-    const stateBanner   = document.getElementById("stateBanner");
+    const connectBtn      = document.getElementById("connectBtn");
+    const settingsBtn     = document.getElementById("settingsBtn");
+    const settingsModal   = document.getElementById("settingsModal");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const showAllBle      = document.getElementById("showAllBle");
+    const statusDot       = document.getElementById("statusDot");
+    const statusText      = document.getElementById("statusText");
+    const stateBanner     = document.getElementById("stateBanner");
     const modeManualBtn   = document.getElementById("modeManualBtn");
     const modeAutoBtn     = document.getElementById("modeAutoBtn");
     const speedSlider     = document.getElementById("speedSlider");
@@ -680,6 +755,21 @@
     const saveCfgBtn  = document.getElementById("saveCfgBtn");
     const saveMsg     = document.getElementById("saveMsg");
 
+    function openSettings() {
+      stopHold(true);
+      settingsModal.classList.add("open");
+    }
+
+    function closeSettings() {
+      settingsModal.classList.remove("open");
+    }
+
+    settingsBtn.addEventListener("click", openSettings);
+    closeSettingsBtn.addEventListener("click", closeSettings);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettings();
+    });
+
     function updateUI() {
       modeManualBtn.classList.toggle("active", !isAutoMode);
       modeAutoBtn.classList.toggle("active", isAutoMode);
@@ -689,8 +779,8 @@
         statusText.textContent = "ブラウザ非対応";
         stateBanner.className = "banner estop";
         stateBanner.textContent = !window.isSecureContext
-          ? "HTTPSのURLで開いてください（file://やhttp://ではBluetooth不可）"
-          : "iPhoneは「Bluefy」アプリ、Androidは「Chrome」で開いてください";
+          ? "HTTPSのURLで開いてください"
+          : "iPhone: Bluefy / Android: Chromeで開いてください";
         return;
       }
       if (!isConnected) {
@@ -706,14 +796,14 @@
         connectBtn.textContent = "切断";
         connectBtn.classList.add("connected");
         stateBanner.className = "banner estop";
-        stateBanner.textContent = "緊急停止中 - 「停止解除」を押すまで動きません";
+        stateBanner.textContent = "緊急停止中 - 「停止解除」まで動きません";
       } else if (isAutoMode) {
         statusDot.className = "dot connected";
         statusText.textContent = "接続中 (自律走行)";
         connectBtn.textContent = "切断";
         connectBtn.classList.add("connected");
         stateBanner.className = "banner auto";
-        stateBanner.textContent = "自律モード稼働中（白線・測距センサー動作中）";
+        stateBanner.textContent = "自律モード稼働中";
       } else {
         statusDot.className = "dot connected";
         statusText.textContent = "接続中";
@@ -1050,7 +1140,6 @@
       sendCommand("mode_auto");
     });
 
-    // 数字変更で即送信
     thInputs.forEach((el, idx) => {
       el.addEventListener("change", () => {
         const v = clampVal(el);
@@ -1071,7 +1160,7 @@
     applyCfgBtn.addEventListener("click", () => sendAllConfig(false));
     saveCfgBtn.addEventListener("click", () => sendAllConfig(true));
 
-    // Windows / PC用キーボード操作 (入力欄にフォーカス中は無効化して数値入力を邪魔しない)
+    // Windows / PC用キーボード操作
     const keyMap = {
       ArrowUp: "F", KeyW: "F",
       ArrowDown: "B", KeyS: "B",
@@ -1091,6 +1180,10 @@
     }
 
     window.addEventListener("keydown", (e) => {
+      if (e.code === "Escape" && settingsModal.classList.contains("open")) {
+        closeSettings();
+        return;
+      }
       if (e.code === "Space") {
         e.preventDefault();
         document.activeElement?.blur?.();
@@ -1098,6 +1191,7 @@
         triggerEstop();
         return;
       }
+      if (settingsModal.classList.contains("open")) return;
       if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
         return;
       }
